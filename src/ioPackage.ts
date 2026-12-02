@@ -76,6 +76,9 @@ export function toWebComponentEntry(file: string, manifest: WebComponentManifest
         if (manifest.size.noResize !== undefined) {
             entry.size.noResize = manifest.size.noResize;
         }
+        if (manifest.size.autoHeight !== undefined) {
+            entry.size.autoHeight = manifest.size.autoHeight;
+        }
     }
     return entry;
 }

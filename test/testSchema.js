@@ -28,6 +28,9 @@ describe('schemas/manifest.json', () => {
         const edits = { ...FILE, editsValue: true };
         assert.equal(validate(edits), true, JSON.stringify(validate.errors));
         assert.equal(checkManifest(edits), null);
+        const grows = { ...FILE, size: { width: 360, height: 520, autoHeight: true } };
+        assert.equal(validate(grows), true, JSON.stringify(validate.errors));
+        assert.equal(checkManifest(grows), null);
     });
 
     it('rejects what checkManifest rejects', () => {
@@ -38,6 +41,7 @@ describe('schemas/manifest.json', () => {
             { ...FILE, module: '' },
             { ...FILE, size: { width: 0, height: 10 } },
             { ...FILE, size: { width: 10, height: 10, noResize: 'yes' } },
+            { ...FILE, size: { width: 10, height: 10, autoHeight: 'yes' } },
             { ...FILE, editsValue: 'yes' },
             { ...FILE, settings: { type: 'table', items: {} } },
         ]) {

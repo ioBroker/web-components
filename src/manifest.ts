@@ -43,6 +43,9 @@ export function checkManifest(manifest: unknown): string | null {
         if (size.noResize !== undefined && typeof size.noResize !== 'boolean') {
             return 'size.noResize must be true or false';
         }
+        if (size.autoHeight !== undefined && typeof size.autoHeight !== 'boolean') {
+            return 'size.autoHeight must be true or false';
+        }
     }
     if (m.editsValue !== undefined && typeof m.editsValue !== 'boolean') {
         return 'editsValue must be true or false';

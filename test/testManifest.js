@@ -80,6 +80,11 @@ describe('checkManifest', () => {
         assert.match(checkManifest({ ...MANIFEST, size: { width: 0, height: 300 } }), /width and a height/);
         assert.match(checkManifest({ ...MANIFEST, size: null }), /width and a height/);
         assert.match(checkManifest({ ...MANIFEST, size: { width: 400, height: 300, noResize: 'yes' } }), /noResize/);
+        assert.equal(checkManifest({ ...MANIFEST, size: { width: 400, height: 300, autoHeight: true } }), null);
+        assert.match(
+            checkManifest({ ...MANIFEST, size: { width: 400, height: 300, autoHeight: 'yes' } }),
+            /autoHeight/,
+        );
     });
 });
 

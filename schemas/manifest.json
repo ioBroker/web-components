@@ -55,6 +55,10 @@
                 "noResize": {
                     "description": "The component works in exactly this size only: the host shows it so and lets nobody resize it",
                     "type": "boolean"
+                },
+                "autoHeight": {
+                    "description": "The component can show itself in its natural height: a host may offer the user to let it grow with its content and then sets the property autoHeight on the element. height stays the size for a fixed box. False if missing",
+                    "type": "boolean"
                 }
             }
         },

@@ -85,6 +85,15 @@ only says so with `noResize`: the host then shows it so and lets nobody resize i
 size: { width: 400, height: 300, noResize: true }, // noResize is optional, false if missing
 ```
 
+A component whose height changes with its content - sections that expand, lists, logs - says so with `autoHeight`:
+it can show itself in its natural height. A host offers the user to let it grow with its content only for such a
+component, off by default, and then sets the property `autoHeight` on the element (see [The element](#the-element)).
+`height` stays the size for a fixed box.
+
+```js
+size: { width: 360, height: 520, autoHeight: true }, // autoHeight is optional, false if missing
+```
+
 `settings` is [JSON-Config](https://github.com/ioBroker/ioBroker.admin/blob/master/packages/jsonConfig/README.md),
 so admin and devices (`@iobroker/json-config`) render it unchanged. A component may only use the types every
 host can show:
@@ -124,14 +133,15 @@ and `disabled` are JS expressions over `data`, the values of all settings.
 
 The host sets two **properties**, not attributes, and optional ones if it has them:
 
-| Property   | What                                                                                        |
-|------------|---------------------------------------------------------------------------------------------|
-| `socket`   | `Connection` of `@iobroker/socket-client` - every host already has one                      |
-| `settings` | the values of the settings, keyed by the names in `items`; a **new object** on every change |
-| `theme`    | optional: the colors and the font of the host, see [Theme](#theme)                          |
-| `editMode` | optional: `true` while the user arranges the page in the editor of the host                 |
-| `dialogs`  | optional: dialogs in the look of the host, see [Dialogs](#dialogs)                          |
-| `value`    | optional: the value the component edits, from a host that stores one, see [Values](#values) |
+| Property     | What                                                                                        |
+|--------------|---------------------------------------------------------------------------------------------|
+| `socket`     | `Connection` of `@iobroker/socket-client` - every host already has one                      |
+| `settings`   | the values of the settings, keyed by the names in `items`; a **new object** on every change |
+| `theme`      | optional: the colors and the font of the host, see [Theme](#theme)                          |
+| `editMode`   | optional: `true` while the user arranges the page in the editor of the host                 |
+| `dialogs`    | optional: dialogs in the look of the host, see [Dialogs](#dialogs)                          |
+| `value`      | optional: the value the component edits, from a host that stores one, see [Values](#values) |
+| `autoHeight` | optional: `true` when the host lets the component take its natural height                   |
 
 The values are in one object, not in a property each, because many names a setting would have are taken by
 `HTMLElement` already: `title`, `lang`, `hidden`, `id`, `style`, ...
@@ -149,7 +159,11 @@ The rules for a component:
 - A value has the type its setting declares: a number for `number` and `slider`, a boolean for `checkbox`, a
   string otherwise. A setting without a value is missing from the object.
 - It fills the box the host gives it (`:host { display: block; width: 100%; height: 100% }`) and never measures
-  itself - it scales with container queries (`container-type: size`, `cqmin`).
+  itself - it scales with container queries (`container-type: size`, `cqmin`). With `autoHeight` it takes its
+  natural height instead (`:host([auto-height]) { height: auto }`), does not scroll inside and scales by the width
+  only (`container-type: inline-size`, `cqi`) - `cqmin` on a box that grows with its content would feed back on
+  itself. The host measures the element with a `ResizeObserver` and sizes its widget, tile or card to it; a host
+  that does not support it never sets the property.
 - It has a transparent background and inherits `color` and `font` from the host, so it follows the theme of the
   host. Shadow DOM keeps its own styles in and the styles of the host out; the [theme](#theme) brings the rest of
   the look of the host: the primary color of a button, the background of a panel, the colors of a chart.
@@ -515,7 +529,7 @@ nothing and fails if the list differs from the manifests - for a test of the ada
 `syncWebComponentEntries(entries, readManifest)` and `checkWebComponentEntries(entries, readManifest)`; the
 repochecker uses the latter with the manifests of the npm package.
 
-- Only `tag`, `name`, `icon` and `size` (with `noResize`) are taken: `common` is copied into every instance object,
+- Only `tag`, `name`, `icon` and `size` (with `noResize` and `autoHeight`) are taken: `common` is copied into every instance object,
   and the translated settings and descriptions would make it many times bigger. The short form is ~400 bytes per
   component.
 - An icon as `data:` URL is left out. A path stays relative to the manifest file; a host that cannot load it from
@@ -577,7 +591,8 @@ host serves the admin folder of the adapter itself, or its page is served by web
 
 ## Open points
 
-- Size in a grid (sections of vis-2, cards of devices), and whether a component can ask its host for another size.
+- Size in a grid (sections of vis-2, cards of devices). A component that grows with its content says so with
+  `size.autoHeight`; whether it can ask its host for another width is still open.
 - Which other events a host can bind to actions of its own, and whether the manifest lists them.
 - Versioning: two adapters bringing the same tag, an older module still cached by the browser.
 
@@ -586,6 +601,11 @@ host serves the admin folder of the adapter itself, or its page is served by web
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Added the optional `size.autoHeight` to the manifest and the host property `autoHeight`: a host
+  may let a component grow with its content and measures it with a `ResizeObserver`. The base class sets the
+  attribute `auto-height` on the element (#8)
+
 ### 0.8.0 (2026-11-12)
 - (@GermanBluefox) Added the setting types `selectSendTo` and `autocompleteSendTo` of JSON-Config: the options come
   from the adapter via `sendTo` (`command`, `jsonData` or `data`, `instance`, `alsoDependsOn`; `freeSolo` and

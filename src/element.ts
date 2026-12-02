@@ -2,8 +2,10 @@
  * Base class for ioBroker web components
  *
  * Takes over what every component would otherwise have to get right itself:
- * - `socket`, `settings`, `theme`, `editMode` and `value` may arrive in any order and change at any time,
+ * - `socket`, `settings`, `theme`, `editMode`, `autoHeight` and `value` may arrive in any order and change at any
+ *   time,
  * - the theme is always complete and also set as CSS variables (`--iob-primary`, ...) on the element,
+ * - `autoHeight` is also set as the attribute `auto-height` on the element, for `:host([auto-height])` in its CSS,
  * - the states and objects the settings name are subscribed while the element is in the document, re-subscribed
  *   when the settings or the socket change, and unsubscribed when it leaves the document,
  * - several changes in one task are drawn once,
@@ -62,7 +64,7 @@ function toIds(ids: (string | undefined | null)[]): string[] {
 }
 
 /** The properties a host sets, see `WebComponentElement` */
-const HOST_PROPERTIES = ['socket', 'dialogs', 'theme', 'editMode', 'settings', 'value'] as const;
+const HOST_PROPERTIES = ['socket', 'dialogs', 'theme', 'editMode', 'autoHeight', 'settings', 'value'] as const;
 
 export abstract class IobWebComponent<
     TSettings extends WebComponentSettings = WebComponentSettings,
@@ -84,6 +86,8 @@ export abstract class IobWebComponent<
     #theme: WebComponentTheme = toWebComponentTheme('light');
 
     #editMode = false;
+
+    #autoHeight = false;
 
     #dialogs: WebComponentDialogs | null = null;
 
@@ -160,6 +164,23 @@ export abstract class IobWebComponent<
         }
     }
 
+    /**
+     * True when the host lets the element take its natural height (manifest `size.autoHeight`). The element carries
+     * it as the attribute `auto-height` too, for `:host([auto-height])` in its CSS
+     */
+    get autoHeight(): boolean {
+        return this.#autoHeight;
+    }
+
+    set autoHeight(autoHeight: boolean | null | undefined) {
+        const value = !!autoHeight;
+        if (value !== this.#autoHeight) {
+            this.#autoHeight = value;
+            this.#applyAutoHeight();
+            this.#scheduleRender();
+        }
+    }
+
     /** Dialogs in the look of the host, if it offers them; `openDialog()` takes the browser's otherwise */
     get dialogs(): WebComponentDialogs | null {
         return this.#dialogs;
@@ -196,6 +217,7 @@ export abstract class IobWebComponent<
         }
         // not in the constructor: an element created by `document.createElement()` must not get attributes there
         this.#applyTheme();
+        this.#applyAutoHeight();
         this.#update();
     }
 
@@ -314,6 +336,10 @@ export abstract class IobWebComponent<
         for (const [name, value] of Object.entries(getThemeCssVariables(this.#theme))) {
             this.style.setProperty(name, value);
         }
+    }
+
+    #applyAutoHeight(): void {
+        this.toggleAttribute('auto-height', this.#autoHeight);
     }
 
     /** Subscribe what the settings name now and unsubscribe the rest, then draw */

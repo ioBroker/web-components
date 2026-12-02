@@ -366,6 +366,29 @@ describe('IobWebComponent', () => {
         el.remove();
     });
 
+    it('takes auto height from the host, as the attribute auto-height too, and draws again', async () => {
+        const el = create();
+        await tick();
+        assert.equal(el.autoHeight, false);
+        assert.equal(el.hasAttribute('auto-height'), false);
+        const renders = el.renders;
+        el.autoHeight = true;
+        assert.equal(el.hasAttribute('auto-height'), true);
+        await tick();
+        assert.equal(el.autoHeight, true);
+        assert.equal(el.renders, renders + 1);
+        // the same value draws nothing
+        el.autoHeight = 1;
+        await tick();
+        assert.equal(el.renders, renders + 1);
+        el.autoHeight = undefined;
+        assert.equal(el.hasAttribute('auto-height'), false);
+        await tick();
+        assert.equal(el.autoHeight, false);
+        assert.equal(el.renders, renders + 2);
+        el.remove();
+    });
+
     it('writes no state in edit mode', async () => {
         const socket = fakeSocket();
         const el = create();
@@ -468,6 +491,7 @@ describe('IobWebComponent', () => {
         el.settings = { oid: 'a.0.x' };
         el.theme = 'dark';
         el.value = 7;
+        el.autoHeight = true;
         document.body.appendChild(el);
         const element = await import('../build/element.js');
         defineWebComponent(
@@ -486,6 +510,8 @@ describe('IobWebComponent', () => {
         await tick();
         assert.equal(Object.prototype.hasOwnProperty.call(el, 'settings'), false);
         assert.equal(Object.prototype.hasOwnProperty.call(el, 'value'), false);
+        assert.equal(Object.prototype.hasOwnProperty.call(el, 'autoHeight'), false);
+        assert.equal(el.hasAttribute('auto-height'), true);
         assert.deepEqual(socket.subscribed(), ['a.0.x']);
         assert.equal(el.textContent, 'dark:1:7');
         el.remove();

@@ -54,18 +54,18 @@ describe('getWebComponentEntryFile / toWebComponentEntry', () => {
         assert.deepEqual(toWebComponentEntry('webcomponents/tile.json', MANIFEST), SHORT);
     });
 
-    it('keeps noResize, leaves out a data: icon and a missing size', () => {
+    it('keeps noResize and autoHeight, leaves out a data: icon and a missing size', () => {
         assert.deepEqual(
             toWebComponentEntry('a.json', {
                 ...MANIFEST,
                 icon: 'data:image/svg+xml;base64,AAAA',
-                size: { width: 100, height: 50, noResize: false },
+                size: { width: 100, height: 50, noResize: false, autoHeight: true },
             }),
             {
                 manifest: 'a.json',
                 tag: 'iob-test-tile',
                 name: MANIFEST.name,
-                size: { width: 100, height: 50, noResize: false },
+                size: { width: 100, height: 50, noResize: false, autoHeight: true },
             },
         );
         const { size: _size, icon: _icon, ...bare } = MANIFEST;
@@ -179,6 +179,20 @@ describe('checkWebComponentEntries', () => {
                 'outdated webcomponents/tile.json',
                 'outdated old/tile.js',
             ],
+        );
+    });
+
+    it('names an entry without autoHeight as outdated when the manifest has it', async () => {
+        const grows = {
+            'webcomponents/tile.json': JSON.stringify({ ...MANIFEST, size: { ...MANIFEST.size, autoHeight: true } }),
+        };
+        assert.deepEqual(
+            (await checkWebComponentEntries([SHORT], reader(grows))).map(p => `${p.kind} ${p.file}`),
+            ['outdated webcomponents/tile.json'],
+        );
+        assert.deepEqual(
+            await checkWebComponentEntries([{ ...SHORT, size: { ...SHORT.size, autoHeight: true } }], reader(grows)),
+            [],
         );
     });
 });

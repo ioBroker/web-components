@@ -617,7 +617,7 @@ host serves the admin folder of the adapter itself, or its page is served by web
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.8.1 (2026-12-18)
 - (@GermanBluefox) Added the optional `size.autoHeight` to the manifest and the host property `autoHeight`: a host
   may let a component grow with its content and measures it with a `ResizeObserver`. The base class sets the
   attribute `auto-height` on the element (#8)

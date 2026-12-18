@@ -31,6 +31,7 @@ export type WebComponentSettingType =
     | 'autocompleteSendTo'
     | 'objectId'
     | 'instance'
+    | 'file'
     | 'header'
     | 'staticText'
     | 'divider';
@@ -80,6 +81,12 @@ export interface WebComponentSetting {
     types?: ioBroker.ObjectType | ioBroker.ObjectType[];
     /** `objectId`: this object and the ones below it only, e.g. `flow.0.diagrams` - as in JSON-Config */
     root?: string;
+    /** `file`: this storage (meta object) and the path below it only, e.g. `vis-2.0/main/img` - as in JSON-Config */
+    limitPath?: string;
+    /** `file`: files with these extensions only, e.g. `['png', 'svg', 'jpg']` */
+    filterFiles?: string[];
+    /** `file`: the value can only be chosen in the dialog, not typed in */
+    disableEdit?: boolean;
     /** JS expression over `data` (the values of all settings), as in JSON-Config */
     hidden?: string;
     /** JS expression over `data` (the values of all settings), as in JSON-Config */

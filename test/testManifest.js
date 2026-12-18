@@ -177,6 +177,16 @@ describe('toSettingValue / toSettings', () => {
             { oid: 'a.0.b', toggle: true },
         );
     });
+
+    it('keeps the value of a file as it is', () => {
+        const types = { image: 'file' };
+        assert.deepEqual(toSettings(types, { image: 'vis-2.0/main/img/lamp.png' }), {
+            image: 'vis-2.0/main/img/lamp.png',
+        });
+        assert.deepEqual(toSettings(types, { image: 'data:image/png;base64,iVBORw0KGgo=' }), {
+            image: 'data:image/png;base64,iVBORw0KGgo=',
+        });
+        assert.equal(toSettingValue('file', '<svg viewBox="0 0 1 1"/>'), '<svg viewBox="0 0 1 1"/>');    });
 });
 
 describe('getWebComponentSources', () => {

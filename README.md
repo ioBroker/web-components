@@ -100,7 +100,23 @@ host can show:
 
 `text` (`minRows`), `password`, `number` and `slider` (`min`, `max`, `step`), `checkbox`, `color`, `select`
 (`options: [{ value, label }]`), `objectId` (`types`, `root`, e.g. `types: 'config', root: 'flow.0.diagrams'`),
-`instance` (`adapter`), and the decorations without a value `header`, `staticText` (`text`) and `divider`.
+`instance` (`adapter`), `file` (`limitPath`, `filterFiles`, `disableEdit`), and the decorations without a value
+`header`, `staticText` (`text`) and `divider`.
+
+For a `file` the host shows a text field with a button that opens its file dialog for the ioBroker file storage, as
+JSON-Config `file` does. The value is a string as typed or chosen: a path in the file storage as the JSON-Config file
+selector gives it (`<adapter>.<instance>/path/file.png`), an http(s) URL, a `data:` URL or an SVG string. The host
+does not interpret it; the component decides how to show it. A host without a file dialog shows a plain text field,
+so the value stays editable.
+
+```json
+"image": {
+    "type": "file",
+    "label": { "en": "Image", "de": "Bild" },
+    "limitPath": "vis-2.0",
+    "filterFiles": ["png", "svg", "jpg"]
+}
+```
 
 A list whose entries only the adapter knows at runtime - its locations, devices, diagrams - is a `selectSendTo`, or
 an `autocompleteSendTo` (`freeSolo`, `maxLength`, `options` shown in addition) to type in or search. The host asks
@@ -605,6 +621,8 @@ host serves the admin folder of the adapter itself, or its page is served by web
 - (@GermanBluefox) Added the optional `size.autoHeight` to the manifest and the host property `autoHeight`: a host
   may let a component grow with its content and measures it with a `ResizeObserver`. The base class sets the
   attribute `auto-height` on the element (#8)
+- (@GermanBluefox) Added the setting type `file` of JSON-Config (`limitPath`, `filterFiles`, `disableEdit`): a text
+  field with a button that opens the file dialog of the host; the value is a string the component interprets (#10)
 
 ### 0.8.0 (2026-11-12)
 - (@GermanBluefox) Added the setting types `selectSendTo` and `autocompleteSendTo` of JSON-Config: the options come

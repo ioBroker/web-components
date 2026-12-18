@@ -31,6 +31,17 @@ describe('schemas/manifest.json', () => {
         const grows = { ...FILE, size: { width: 360, height: 520, autoHeight: true } };
         assert.equal(validate(grows), true, JSON.stringify(validate.errors));
         assert.equal(checkManifest(grows), null);
+        const file = {
+            ...FILE,
+            settings: {
+                type: 'panel',
+                items: {
+                    image: { type: 'file', limitPath: 'vis-2.0', filterFiles: ['png', 'svg'], disableEdit: false },
+                },
+            },
+        };
+        assert.equal(validate(file), true, JSON.stringify(validate.errors));
+        assert.equal(checkManifest(file), null);
     });
 
     it('rejects what checkManifest rejects', () => {

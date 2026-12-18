@@ -154,6 +154,7 @@
                         "autocompleteSendTo",
                         "objectId",
                         "instance",
+                        "file",
                         "header",
                         "staticText",
                         "divider"
@@ -217,6 +218,19 @@
                 "root": {
                     "description": "objectId: this object and the ones below it only",
                     "type": "string"
+                },
+                "limitPath": {
+                    "description": "file: this storage (meta object) and the path below it only",
+                    "type": "string"
+                },
+                "filterFiles": {
+                    "description": "file: files with these extensions only, e.g. [\"png\", \"svg\", \"jpg\"]",
+                    "type": "array",
+                    "items": { "type": "string" }
+                },
+                "disableEdit": {
+                    "description": "file: the value can only be chosen in the dialog, not typed in",
+                    "type": "boolean"
                 },
                 "hidden": {
                     "description": "JS expression over data, the values of all settings",
